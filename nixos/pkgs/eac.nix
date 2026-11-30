@@ -3,7 +3,7 @@
 let
   sources = import ../lon.nix;
 
-  menuDefault = "normal";
+  menuDefault = "eac";
 
   rpmPkgs =
     if lib.versionAtLeast pkgs.rpm.version "6" then
@@ -56,9 +56,9 @@ let
   esp = config.boot.loader.efi.efiSysMountPoint;
   grubCfg = "${esp}/EFI/${config.eacnix.boot.directory}/grub.cfg";
   menuEntries = pkgs.writeText "eac-grub-entries" (''
-    menuentry 'NixOS' --id nixos-normal {
-      chainloader /EFI/systemd/systemd-bootx64.efi
-    }
+ #   menuentry 'NixOS' --id nixos-normal {
+ #     chainloader /EFI/systemd/systemd-bootx64.efi
+ #   }
     menuentry 'Windows 11' --id windows {
       search --no-floppy --file --set=root /EFI/Microsoft/Boot/bootmgfw.efi
       chainloader /EFI/Microsoft/Boot/bootmgfw.efi
@@ -106,7 +106,7 @@ in
 
     specialisation.eac.configuration = {
       eac.active = true;
-
+      environment.etc."nixos-specialisation".text = "eac";
       hardware.xpadneo.enable = lib.mkForce false;
       boot.extraModulePackages = [ (ublueKmods [ "xpadneo" "v4l2loopback" ]) ];
       boot.kernelModules = [ "hid_xpadneo" ];

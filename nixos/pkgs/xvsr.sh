@@ -9,7 +9,8 @@
 : "${XVSR_GAME:=Grand Theft Auto VI}"
 : "${XVSR_DISCORD_ID:=}"
 : "${XVSR_FX:=dedupe denoise cas deband}"
-: "${XVSR_FG:=6}"
+: "${XVSR_FG:=auto}"
+: "${XVSR_GAME_FPS:=30}"
 : "${XVSR_FG_FLOW:=0.75}"
 : "${XVSR_FG_PERF:=0}"
 : "${XVSR_LSFG:=}"
@@ -73,8 +74,33 @@ has_fx() {
   [[ " $(fx_list) " == *" $1 "* ]]
 }
 
-fg_level() {
+fg_setting() {
   cat "$conf/fg" 2>/dev/null || echo "$XVSR_FG"
+}
+
+refresh_hz() {
+  local mhz
+  mhz=$(swaymsg -t get_outputs -r 2>/dev/null | jq -r --arg o "$XVSR_OUTPUT" '.[] | select(.name == $o) | .current_mode.refresh // empty')
+  [ -n "$mhz" ] && echo $(((mhz + 500) / 1000))
+}
+
+fg_level() {
+  local n hz
+  n=$(fg_setting)
+  if [ "$n" = auto ]; then
+    hz=$(refresh_hz)
+    n=$(( ${hz:-120} / XVSR_GAME_FPS ))
+    [ "$n" -ge 1 ] || n=1
+  fi
+  echo "$n"
+}
+
+fg_desc() {
+  if [ "$(fg_setting)" = auto ]; then
+    echo "auto ($(fg_level)x at $(refresh_hz || echo "?") Hz)"
+  else
+    echo "$(fg_level)x"
+  fi
 }
 
 mpv_fx_args() {
@@ -534,7 +560,7 @@ fx() {
       if has_fx "$name"; then on="on"; else on="off"; fi
       printf '%-8s %s\n' "$name" "$on"
     done
-    echo "frame gen: $(fg_level)x"
+    echo "frame gen: $(fg_desc)"
     return
   fi
   name=$1
@@ -564,21 +590,21 @@ fx() {
 
 fg() {
   if [ $# -eq 0 ]; then
-    echo "frame gen: $(fg_level)x"
+    echo "frame gen: $(fg_desc)"
     return
   fi
   local n=$1
   [ "$n" = off ] && n=1
-  [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] || die "usage: xvsr fg [2-8|off]"
+  [ "$n" = auto ] || { [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ]; } || die "usage: xvsr fg [auto|2-8|off]"
   mkdir -p "$conf"
   echo "$n" >"$conf/fg"
   if running; then
-    msg "restarting to apply ${n}x"
+    msg "restarting to apply $(fg_desc)"
     stop
     sleep 0.5
     start
   else
-    msg "frame gen ${n}x, applies on next start"
+    msg "frame gen $(fg_desc), applies on next start"
   fi
 }
 
@@ -603,7 +629,7 @@ status() {
   fi
   if rpc_on; then echo "discord: $(game)"; else echo "discord: off"; fi
   echo "effects: $(fx_list)"
-  echo "frame gen: $(fg_level)x"
+  echo "frame gen: $(fg_desc)"
   if have_venv; then
     echo "venv ok: $venv"
   else
@@ -651,7 +677,7 @@ case "${1:-}" in
     "$XVSR_PYTHON" "$rpc_py" --find "$*" | cut -f2
     ;;
   *)
-    echo "usage: xvsr setup|start|stop|toggle|ab|test FILE|status|fx [NAME]|fg [N|off]|rpc [on|off]|game [NAME]|find NAME" >&2
+    echo "usage: xvsr setup|start|stop|toggle|ab|test FILE|status|fx [NAME]|fg [auto|N|off]|rpc [on|off]|game [NAME]|find NAME" >&2
     exit 1
     ;;
 esac

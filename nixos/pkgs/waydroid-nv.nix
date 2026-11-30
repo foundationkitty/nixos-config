@@ -17,7 +17,7 @@ in
   services.waydroid-nvidia = {
     enable = true;
     package = pkgs.waydroid-nvidia-full;
-    mode = "venus";
+    mode = "nvidia-prolapse";
     refreshRate = 120;
   };
 
