@@ -25,6 +25,8 @@ let
 
     wine = master.wineWow64Packages.stagingFull;
 
+
+
 in
 {
   # Imports
@@ -33,6 +35,7 @@ in
       ./device-conf.nix
       ./hardware-configuration.nix
       ./variables.nix
+      ./pkgs/airpods.nix
     ];
 
   # Swap
@@ -137,6 +140,8 @@ in
   services.tumbler.enable = true;
   services.usbmuxd.enable = true;
 
+  programs.airpods.enable = true;
+
   programs.steam.enable = true;
   programs.steam.protontricks.enable = true;
   programs.steam.extraPackages = [ pkgs.gamescope pkgs.perl ];
@@ -195,7 +200,12 @@ in
       signal-desktop
       unstable.steam-rom-manager
       myfork.ticktick
-      unstable.vesktop
+      (unstable.vesktop.overrideAttrs (old: {
+        postFixup = (old.postFixup or "") + ''
+          wrapProgram $out/bin/vesktop \
+            --add-flags "--disable-features=WebRtcAllowInputVolumeAdjustment"
+        '';
+      }))
       vlc
       vscodium
 
@@ -240,6 +250,7 @@ in
       llvmPackages.llvm
       lon
       mlt
+      networkmanager_dmenu
       ncdu
       openresolv
       pciutils
@@ -281,7 +292,7 @@ in
       cdecrypt
       cemu
       dolphin-emu
-      unstable.dusklight
+      #unstable.dusklight
       gzdoom
       (melonds.overrideAttrs (old: {
         pname = "melonDS-x432r-plus";

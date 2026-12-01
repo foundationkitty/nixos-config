@@ -10,6 +10,15 @@ let
       config = config.nixpkgs.config;
     };
 
+    nvidiaVersionsMatch = pkgs.writeShellScript "nvidia-versions-match" ''
+      v=$(${pkgs.gnugrep}/bin/grep -oE -m1 '[0-9]+\.[0-9]+(\.[0-9]+)?' /proc/driver/nvidia/version 2>/dev/null | ${pkgs.coreutils}/bin/head -n1)
+      if [ -n "$v" ] && [ -e "/run/opengl-driver/lib/libnvidia-ml.so.$v" ]; then
+        exit 0
+      fi
+      echo "NVIDIA kernel module (''${v:-not loaded}) doesn't match userspace libs; skipping until reboot" >&2
+      exit 1
+    '';
+
 in
 
 {
@@ -45,6 +54,9 @@ in
   boot.consoleLogLevel = 3;
 
   hardware.rasdaemon.enable = true;
+
+  environment.shellAliases.rebuild =
+    "sudo nixos-rebuild switch $([ -e /etc/nixos-specialisation ] && echo --specialisation $(cat /etc/nixos-specialisation))";
 
   # Secondary storage
 
@@ -101,12 +113,16 @@ in
     after = [ "suspend.target" "nvidia-resume.service" ];
     serviceConfig = {
       Type = "oneshot";
+      ExecCondition = nvidiaVersionsMatch;
       ExecStart = "${pkgs.python3.withPackages (ps: [ ps.nvidia-ml-py ])}/bin/python3 /home/${config.user}/.config/scripts/uv.py 1815 150";
       Environment = "LD_LIBRARY_PATH=/run/opengl-driver/lib";
       Restart = "on-failure";
       RestartSec = 5;
     };
   };
+
+  systemd.services.nvidia-persistenced.serviceConfig.ExecCondition = nvidiaVersionsMatch;
+  systemd.services.nvidia-container-toolkit-cdi-generator.serviceConfig.ExecCondition = nvidiaVersionsMatch;
 
   hardware.enableAllFirmware = true;
   hardware.firmware = with pkgs; [ linux-firmware ];
