@@ -19,6 +19,7 @@ in
   imports =
     [
       lanzaboote.nixosModules.lanzaboote
+      ./pkgs/waydroid-gps.nix
     ];
 
   # Front Button Drivers
@@ -151,5 +152,7 @@ in
 
   virtualisation.waydroid.enable = true;
   virtualisation.waydroid.package = pkgs.waydroid-nftables;
+
+  services.waydroid-gps.enable = true;
 
 }
