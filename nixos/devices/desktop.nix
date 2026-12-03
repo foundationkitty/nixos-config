@@ -26,7 +26,7 @@ in
   imports = [
     ./pkgs/waydroid-nv.nix
     ./pkgs/xvsr.nix
-    ./pkgs/eac.nix
+    ./pkgs/epic.nix
     lanzaboote.nixosModules.lanzaboote
   ];
 
@@ -42,7 +42,6 @@ in
   };
 
   boot.kernelModules = [ "sg" "v4l2loopback" ];
-  boot.extraModulePackages = lib.mkIf (!config.eac.active) [ config.boot.kernelPackages.v4l2loopback ];
   boot.extraModprobeConfig = ''
     options v4l2loopback devices=1 video_nr=10 card_label="Vive Cam" exclusive_caps=1
   '';
@@ -55,8 +54,7 @@ in
 
   hardware.rasdaemon.enable = true;
 
-  environment.shellAliases.rebuild =
-    "sudo nixos-rebuild switch $([ -e /etc/nixos-specialisation ] && echo --specialisation $(cat /etc/nixos-specialisation))";
+  environment.shellAliases.rebuild = "sudo nixos-rebuild switch";
 
   # Secondary storage
 
@@ -191,6 +189,7 @@ in
     pkgs.zstd
     pkgs.libxcb-cursor
     pkgs.icu
+    pkgs.gnutls
   ]; };
 
   services.flatpak.enable = true;

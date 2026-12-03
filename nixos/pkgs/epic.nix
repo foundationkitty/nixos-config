@@ -132,25 +132,20 @@ in
       import "${sources.eacnix}/modules/eacnix.nix" (args // { pkgs = rpmPkgs; }))
   ];
 
-  options.eac.active = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    internal = true;
-    description = "True inside the eac specialisation (Bazzite's signed kernel).";
-  };
-
   config = lib.mkMerge [
     {
       nixpkgs.config.nvidia.acceptLicense = true;
 
       eacnix = {
         enable = true;
+        mode = "system";
         vendor = "bazzite";
         nvidia.enable = true;
         nvidia.flavor = "open";
         boot.generations = 1;
         boot.timeout = config.bootLoaderTimeout;
         boot.install = false;
+        boot.hideFromBootMenu = false;
       };
 
       system.build.installBootLoader = lib.mkOverride 90 (pkgs.writeShellScript "install-lanzaboote-and-eacnix" ''
@@ -162,13 +157,9 @@ in
         fi
       '');
 
-      specialisation.eac.configuration = {
-        eac.active = true;
-        environment.etc."nixos-specialisation".text = "eac";
-        hardware.xpadneo.enable = lib.mkForce false;
-        boot.extraModulePackages = [ (ublueKmods [ "xpadneo" "v4l2loopback" ]) ];
-        boot.kernelModules = [ "hid_xpadneo" ];
-      };
+      hardware.xpadneo.enable = lib.mkForce false;
+      boot.extraModulePackages = [ (ublueKmods [ "xpadneo" "v4l2loopback" ]) ];
+      boot.kernelModules = [ "hid_xpadneo" ];
 
       boot.kernelParams = [ "sysctl.kernel.kexec_load_disabled=1" ];
     }
@@ -186,6 +177,16 @@ in
       };
 
       programs.nix-ld.enable = true;
+
+      systemd.user.services.fortnite-rpc = {
+        description = "Discord status for Fortnite";
+        wantedBy = [ "default.target" ];
+        serviceConfig = {
+          ExecStart = "${pkgs.python3}/bin/python3 -I ${./fortnite-rpc.py}";
+          Restart = "always";
+          RestartSec = 10;
+        };
+      };
     }
 
     (lib.mkIf haveHelper {
