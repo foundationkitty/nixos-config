@@ -25,8 +25,6 @@ let
 
     wine = master.wineWow64Packages.stagingFull;
 
-
-
 in
 {
   # Imports

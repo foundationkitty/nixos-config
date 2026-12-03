@@ -12,6 +12,7 @@
 !sway
 
 nixos/device-conf.nix
+nixos/eac-setup
 nixos/hardware-configuration.nix
 nixos/tmp
 nixos/variables.nix
