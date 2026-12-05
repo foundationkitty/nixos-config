@@ -48,7 +48,10 @@ in
 
   boot.lanzaboote.configurationLimit = 5;
 
-  boot.kernelParams = [ "usbcore.old_scheme_first=1" ];
+  boot.kernelParams = [
+    "usbcore.old_scheme_first=1"
+    "nvidia.NVreg_EnableResizableBar=1"
+  ];
 
   boot.consoleLogLevel = 3;
 
