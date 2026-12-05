@@ -231,6 +231,7 @@ in
     i3status
     lxappearance
     unstable.makemkv
+    unstable.umu-launcher
     v4l-utils
     wofi
  ];

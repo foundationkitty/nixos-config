@@ -87,12 +87,12 @@ let
   epic-games-launcher =
     let
       pname = "epic-games-launcher";
-      version = "0.127.0+gc5cf008";
+      version = "0.129.0+gd00e274";
 
       src = pkgs.fetchurl {
         url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/${lib.escapeURL version}/Linux/EpicGamesLauncher-x86_64.AppImage";
         name = "EpicGamesLauncher-${lib.replaceStrings [ "+" ] [ "-" ] version}.AppImage";
-        hash = "sha256-tIZvBOy6kLjUYXP7avxd0fXuoMCkL+LOBzk3iURb3T8=";
+        hash = "sha256-GNbM//lMC7ZaT5/EJAAeZCNjii0IC41T+TkiknMdBYo=";
       };
 
       contents = pkgs.appimageTools.extract { inherit pname version src; };
@@ -104,7 +104,7 @@ let
 
       extraInstallCommands = ''
         source ${pkgs.makeWrapper}/nix-support/setup-hook
-        wrapProgram $out/bin/${pname} --set PROTON_ENABLE_NVAPI 1
+        wrapProgram $out/bin/${pname} --set PROTON_ENABLE_NVAPI 1 --set EGL_DISABLE_SELF_UPDATE 1
 
         for f in ${contents}/*.desktop; do
           [ -e "$f" ] || continue
@@ -125,6 +125,31 @@ let
         mainProgram = pname;
       };
     };
+
+  epic-update = pkgs.writeShellApplication {
+    name = "epic-update";
+    runtimeInputs = with pkgs; [ curl gnused gnugrep openssl coreutils config.nix.package ];
+    text = ''
+      file=''${EPIC_NIX:-/etc/nixos/pkgs/epic.nix}
+      url=$(curl -fsSL -r 0-0 -o /dev/null -w '%{url_effective}' \
+        https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage)
+      version=$(printf '%s' "$url" | sed -n 's|.*/Builds/EGLv2/\([^/]*\)/Linux/EpicGamesLauncher-x86_64\.AppImage.*|\1|p' | sed 's/%2[Bb]/+/g')
+      if [ -z "$version" ]; then
+        echo "epic-update: unexpected download URL: $url" >&2
+        exit 1
+      fi
+      current=$(sed -n 's/^ *version = "\([^"]*+g[^"]*\)";.*/\1/p' "$file")
+      if [ "$version" = "$current" ]; then
+        echo "Epic Games Launcher is up to date ($current)."
+        exit 0
+      fi
+      path=$(nix-prefetch-url --print-path --name "EpicGamesLauncher-''${version//+/-}.AppImage" "''${url%%\?*}" | tail -n 1)
+      hash="sha256-$(openssl dgst -sha256 -binary "$path" | base64)"
+      sed -i -e "s|version = \"$current\";|version = \"$version\";|" \
+             -e "s|hash = \"sha256-[^\"]*\";|hash = \"$hash\";|" "$file"
+      echo "Epic Games Launcher: $current -> $version. Run rebuild to install it."
+    '';
+  };
 in
 {
   imports = [
@@ -165,7 +190,7 @@ in
     }
 
     {
-      users.users.${config.user}.packages = [ epic-games-launcher ];
+      users.users.${config.user}.packages = [ epic-games-launcher epic-update ];
 
       security.polkit.enable = true;
       systemd.user.services.polkit-gnome-agent = {
