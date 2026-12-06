@@ -128,6 +128,8 @@ in
   hardware.enableAllFirmware = true;
   hardware.firmware = with pkgs; [ linux-firmware ];
 
+  powerManagement.cpuFreqGovernor = "performance";
+
   # Use Manually Specified Location
 
   location.provider = "manual";

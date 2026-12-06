@@ -184,7 +184,11 @@ in
 
       hardware.xpadneo.enable = lib.mkForce false;
       boot.extraModulePackages = [ (ublueKmods [ "xpadneo" "v4l2loopback" ]) ];
-      boot.kernelModules = [ "hid_xpadneo" ];
+      boot.kernelModules = [ "hid_xpadneo" "ntsync" ];
+
+      services.udev.extraRules = ''
+        KERNEL=="ntsync", MODE="0666"
+      '';
 
       boot.kernelParams = [ "sysctl.kernel.kexec_load_disabled=1" ];
     }
