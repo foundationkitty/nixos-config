@@ -290,7 +290,7 @@ in
       cdecrypt
       cemu
       dolphin-emu
-      #unstable.dusklight
+      unstable.dusklight
       gzdoom
       (melonds.overrideAttrs (old: {
         pname = "melonDS-x432r-plus";
