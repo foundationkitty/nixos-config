@@ -4,12 +4,13 @@
     "eacnix": {
       "type": "GitHub",
       "fetchType": "tarball",
-      "owner": "samos667",
+      "frozen": true,
+      "owner": "foundationkitty",
       "repo": "eacnix",
-      "branch": "main",
-      "revision": "f9b97b448fa2e8cb806f3ba542bdb75addc94dcb",
-      "url": "https://github.com/samos667/eacnix/archive/f9b97b448fa2e8cb806f3ba542bdb75addc94dcb.tar.gz",
-      "hash": "sha256-Iad9thJ9RM9z6KajIDRjHrHd0lEMm4GWqPjDS2oTL5U="
+      "branch": "bazzite-620",
+      "revision": "0b4d4f45029c88c08fc91a7377c8c9477a212b36",
+      "url": "https://github.com/foundationkitty/eacnix/archive/0b4d4f45029c88c08fc91a7377c8c9477a212b36.tar.gz",
+      "hash": "sha256-OB1gE13eEUDopbTqbj6bik2f6lYMyPqpNRsNUDYPUs4="
     },
     "flake-compat": {
       "type": "GitHub",
@@ -37,12 +38,12 @@
       "type": "GitHub",
       "fetchType": "tarball",
       "frozen": true,
-      "owner": "yigexuanmu",
+      "owner": "foundationkitty",
       "repo": "waydroid-nvidia-nix",
-      "branch": "main",
-      "revision": "28a092527b56f3ddba4592083bc7154d84599d79",
-      "url": "https://github.com/yigexuanmu/waydroid-nvidia-nix/archive/28a092527b56f3ddba4592083bc7154d84599d79.tar.gz",
-      "hash": "sha256-cSsOsBYSQziF6POOWlqVLKS8XGIwOhsz2exfxT/MXXE="
+      "branch": "v0.4.0",
+      "revision": "d5977e92203c38a5dcd169f2161c94e823978ba8",
+      "url": "https://github.com/foundationkitty/waydroid-nvidia-nix/archive/d5977e92203c38a5dcd169f2161c94e823978ba8.tar.gz",
+      "hash": "sha256-PSsG558+x2mmKhoP4KEeUrRIpELvF0omDpMhqcLwwVs="
     }
   }
 }
