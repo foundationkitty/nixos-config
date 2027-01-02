@@ -19,6 +19,18 @@ let
       exit 1
     '';
 
+    lr2oraja = (unstable.callPackage "${sources.lr2oraja-endlessdream-nix}/pkgs/lr2oraja-endlessdream" {
+      libjportaudio = unstable.callPackage "${sources.lr2oraja-endlessdream-nix}/pkgs/libjportaudio" { };
+    }).overrideAttrs {
+      lr2oraja-endlessdream-version = "0.4.0";
+      postFixup = ''
+        wrapProgram $out/bin/lr2oraja-endlessdream \
+          --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath (with unstable; [
+            stdenv.cc.cc.lib pipewire libpulseaudio alsa-lib
+          ])}"
+      '';
+    };
+
 in
 
 {
@@ -234,6 +246,7 @@ in
       ];
     })
     i3status
+    lr2oraja
     lxappearance
     unstable.makemkv
     unstable.umu-launcher

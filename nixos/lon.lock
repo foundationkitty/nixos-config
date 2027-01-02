@@ -34,6 +34,16 @@
       "url": "https://github.com/nix-community/lanzaboote/archive/c1c5edd31802d181c8aa2c71588995d93425d650.tar.gz",
       "hash": "sha256-sr4Kfp6yaXUeyKL6n0Y8/ElcR3momIRC20HFc+LF22s="
     },
+    "lr2oraja-endlessdream-nix": {
+      "type": "GitHub",
+      "fetchType": "tarball",
+      "owner": "benjiae",
+      "repo": "lr2oraja-endlessdream-nix",
+      "branch": "master",
+      "revision": "a20aaecdf3b30da0344f53273a1e209216bb6b9a",
+      "url": "https://github.com/benjiae/lr2oraja-endlessdream-nix/archive/a20aaecdf3b30da0344f53273a1e209216bb6b9a.tar.gz",
+      "hash": "sha256-m7osvgxBoeRhCC6s/k6UQdr9tVRwqhsGsjK0pHx/5Uo="
+    },
     "waydroid-nvidia-nix": {
       "type": "GitHub",
       "fetchType": "tarball",

@@ -121,6 +121,8 @@ in
 
   services.displayManager.autoLogin.user = config.user;
 
+  documentation.doc.enable = false;
+
   # Modules
   programs.appimage.enable = true;
   programs.appimage.binfmt = true;
@@ -284,6 +286,7 @@ in
       xxd
       yubikey-manager
       yubikey-personalization
+      yt-dlp
       zenity
 
     # Games
